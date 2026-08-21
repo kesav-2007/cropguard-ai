@@ -26,6 +26,12 @@ from app.routes.health import router as health_router
 # Create database tables automatically
 Base.metadata.create_all(bind=engine)
 
+try:
+    from seed_data import seed_database
+    seed_database()
+except Exception as e:
+    print(f"Startup seed notice: {e}")
+
 app = FastAPI(
     title=settings.PROJECT_NAME,
     version=settings.VERSION,

@@ -494,7 +494,7 @@ export default function OfficerClaimDetail() {
           </div>
 
           <div className="text-xs text-slate-500 text-right">
-            <span>Filing Date: {new Date(claim.created_at).toLocaleString()}</span>
+            <span>Filing Date: {claim?.created_at ? new Date(claim.created_at).toLocaleString() : 'Recent'}</span>
           </div>
         </div>
 
