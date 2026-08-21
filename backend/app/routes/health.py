@@ -24,6 +24,15 @@ def get_gemini_health_status():
     provider = GeminiProvider()
     return provider.test_connection()
 
+@router.get("/seed", status_code=status.HTTP_200_OK)
+def trigger_database_seed():
+    from seed_data import seed_database
+    try:
+        seed_database()
+        return {"status": "success", "message": "Database seeded with sample claims."}
+    except Exception as e:
+        return {"status": "error", "message": str(e)}
+
 @router.get("/readiness", status_code=status.HTTP_200_OK)
 def get_readiness_status(db: Session = Depends(get_db)):
     readiness_checks = {
