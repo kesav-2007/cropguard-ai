@@ -1,0 +1,22 @@
+{
+  "app_title": "Crop Insurance AP",
+  "app_subtitle": "AI-Based Verification System for Andhra Pradesh Farmers",
+  "home": "Home",
+  "register_farmer": "Register Farmer",
+  "submit_claim": "Submit Claim",
+  "claim_status": "Track Claim",
+  "farmer_dashboard": "My Claims",
+  "officer_dashboard": "Officer Dashboard",
+  "ivr_simulator": "IVR Keypad Demo",
+  "sms_simulator": "SMS Inbox Demo",
+  "hero_title": "AI-Based Crop Insurance Claim Verification",
+  "hero_subtitle": "Accessible crop insurance verification for Andhra Pradesh farmers using web, IVR, SMS, satellite imagery and AI.",
+  "smartphone_option_title": "Smartphone / Web Access",
+  "smartphone_option_desc": "Register farmer profiles, submit claims with field map coordinates, and track verification stages online.",
+  "keypad_option_title": "Keypad Phone / IVR & SMS",
+  "keypad_option_desc": "Call our toll-free service number to register and track your claim using simple keypad inputs. No internet required.",
+  "get_started_web": "Register via Web",
+  "try_ivr": "Simulate IVR Call",
+  "view_sms": "View SMS Inbox",
+  "footer_text": "Government of Andhra Pradesh Agricultural Insurance Verification Initiative Phase 1 Prototype"
+}
