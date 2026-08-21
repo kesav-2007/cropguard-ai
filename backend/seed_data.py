@@ -22,8 +22,8 @@ def seed_database():
     Base.metadata.create_all(bind=engine)
     db = SessionLocal()
 
-    if db.query(Farmer).count() > 0:
-        print("Database already contains data. Skipping seed generation.")
+    if db.query(Claim).filter(Claim.claim_id == "CLM-2026-000003").first():
+        print("Database already contains CLM-2026-000003. Skipping seed generation.")
         db.close()
         return
 
@@ -85,6 +85,18 @@ def seed_database():
             "status": "UNDER_REVIEW",
             "latitude": 16.8321,
             "longitude": 81.5274
+        },
+        {
+            "claim_id": "CLM-2026-000003",
+            "farmer_id": "FAR-2026-000001",
+            "survey_number": "45/2A",
+            "crop": "Paddy",
+            "cultivated_area_acres": 4.1,
+            "damage_type": "Flood",
+            "damage_date": "2026-08-05",
+            "status": "COMBINED_EVIDENCE",
+            "latitude": 16.7107,
+            "longitude": 81.0952
         }
     ]
 
@@ -113,6 +125,24 @@ def seed_database():
         area_acres=4.52
     )
     db.add(field_bound)
+
+    field_bound3 = FieldBoundary(
+        claim_id="CLM-2026-000003",
+        geometry={
+            "type": "Polygon",
+            "coordinates": [
+                [
+                    [81.0945, 16.7102],
+                    [81.0959, 16.7102],
+                    [81.0959, 16.7112],
+                    [81.0945, 16.7112],
+                    [81.0945, 16.7102]
+                ]
+            ]
+        },
+        area_acres=4.1
+    )
+    db.add(field_bound3)
 
     # Seed Satellite Imagery
     sat_before = SatelliteImage(
