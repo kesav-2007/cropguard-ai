@@ -13,21 +13,39 @@ class Settings(BaseSettings):
     PROJECT_NAME: str = "AI-Based Crop Insurance Claim Verification"
     VERSION: str = "1.0.0"
     API_V1_STR: str = "/api"
-    DATABASE_URL: str = os.getenv("DATABASE_URL", "sqlite:///./crop_insurance.db")
+    
+    RAW_DATABASE_URL: str = os.getenv("DATABASE_URL", "sqlite:///./crop_insurance.db")
+
+    @property
+    def DATABASE_URL(self) -> str:
+        url = self.RAW_DATABASE_URL
+        if url and url.startswith("postgres://"):
+            return url.replace("postgres://", "postgresql://", 1)
+        return url
+
+    FRONTEND_URL: str = os.getenv("FRONTEND_URL", "https://frontend-snowy-six-42.vercel.app")
     
     CORS_ORIGINS_RAW: str = os.getenv(
         "CORS_ORIGINS",
-        "http://localhost:5173,http://localhost:3000,http://127.0.0.1:5173,http://127.0.0.1:3000"
+        "http://localhost:5173,http://localhost:3000,http://127.0.0.1:5173,http://127.0.0.1:3000,https://frontend-snowy-six-42.vercel.app,https://frontend-fud9zve71-madhupeddinti539-4736s-projects.vercel.app"
     )
 
     @property
     def cors_origins_list(self) -> List[str]:
+        origins = []
         if isinstance(self.CORS_ORIGINS_RAW, list):
-            return self.CORS_ORIGINS_RAW
-        return [origin.strip() for origin in self.CORS_ORIGINS_RAW.split(",") if origin.strip()]
+            origins = list(self.CORS_ORIGINS_RAW)
+        else:
+            origins = [o.strip() for o in self.CORS_ORIGINS_RAW.split(",") if o.strip()]
+        
+        if self.FRONTEND_URL and self.FRONTEND_URL.strip():
+            clean_fe = self.FRONTEND_URL.strip()
+            if clean_fe not in origins:
+                origins.append(clean_fe)
+        return origins
 
     # Phase 2 & 3.5 Copernicus Data Space & Gemini Settings
-    SATELLITE_MODE: str = os.getenv("SATELLITE_MODE", "demo").lower()  # 'live' or 'demo'
+    SATELLITE_MODE: str = os.getenv("SATELLITE_MODE", "live").lower()  # 'live' or 'demo'
     COPERNICUS_CLIENT_ID: str = os.getenv("COPERNICUS_CLIENT_ID", "")
     COPERNICUS_CLIENT_SECRET: str = os.getenv("COPERNICUS_CLIENT_SECRET", "")
     COPERNICUS_TOKEN_URL: str = os.getenv(
@@ -46,7 +64,7 @@ class Settings(BaseSettings):
     S1_ABSOLUTE_THRESHOLD_DB: float = float(os.getenv("S1_ABSOLUTE_THRESHOLD_DB", "-15.0"))
 
     # Phase 4 Drone Pipeline Settings
-    DRONE_MODE: str = os.getenv("DRONE_MODE", "demo").lower()  # 'live' or 'demo'
+    DRONE_MODE: str = os.getenv("DRONE_MODE", "live").lower()  # 'live' or 'demo'
     DRONE_MAX_UPLOAD_MB: int = int(os.getenv("DRONE_MAX_UPLOAD_MB", "200"))
     DRONE_UPLOAD_DIR: str = os.getenv("DRONE_UPLOAD_DIR", "uploads/drone")
 

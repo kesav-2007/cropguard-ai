@@ -10,14 +10,12 @@ router = APIRouter(tags=["Health & Readiness"])
 
 @router.get("/health", status_code=status.HTTP_200_OK)
 def get_health_status():
-    from app.services.ai.gemini_provider import GeminiProvider
-    provider = GeminiProvider()
-    conn = provider.test_connection()
+    is_cfg = bool(settings.GEMINI_API_KEY and not settings.GEMINI_API_KEY.startswith("your_"))
     return {
         "status": "ok",
         "service": "crop-insurance-backend",
         "version": settings.VERSION,
-        "gemini_configured": conn.get("configured", False)
+        "gemini_configured": is_cfg
     }
 
 @router.get("/health/gemini", status_code=status.HTTP_200_OK)
