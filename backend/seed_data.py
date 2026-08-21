@@ -57,8 +57,8 @@ def seed_database():
     ]
 
     for f in sample_farmers:
-        farmer = Farmer(**f)
-        db.add(farmer)
+        if not db.query(Farmer).filter_by(farmer_id=f["farmer_id"]).first():
+            db.add(Farmer(**f))
     db.commit()
 
     sample_claims = [
@@ -101,9 +101,8 @@ def seed_database():
     ]
 
     for c in sample_claims:
-        claim = Claim(**c)
-        db.add(claim)
-
+        if not db.query(Claim).filter_by(claim_id=c["claim_id"]).first():
+            db.add(Claim(**c))
     db.commit()
 
     # Seed Field Boundary for CLM-2026-000001
