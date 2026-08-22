@@ -17,13 +17,40 @@ from app.models.insurance_policy import InsurancePolicy
 from app.models.officer_verification import OfficerVerification
 from app.models.payout_calculation import PayoutCalculation
 from app.models.claim_audit_event import ClaimAuditEvent
+from app.models.user import User
+from app.services.auth_service import hash_password
 
 def seed_database():
     Base.metadata.create_all(bind=engine)
     db = SessionLocal()
 
+    # Always ensure Demo User Accounts exist
+    if not db.query(User).filter(User.farmer_id == "FAR-2026-000001").first():
+        db.add(User(
+            user_id="USR-2026-FAR001",
+            name="Ravi Kumar",
+            phone="9876543210",
+            email="ravi.kumar@farmer.ap.gov.in",
+            password_hash=hash_password("farmer123"),
+            role="FARMER",
+            farmer_id="FAR-2026-000001",
+            is_active=True
+        ))
+
+    if not db.query(User).filter(User.user_id == "OFFICER-AP-001").first():
+        db.add(User(
+            user_id="OFFICER-AP-001",
+            name="District Insurance Officer",
+            phone="9999900001",
+            email="officer@cropguard.gov.in",
+            password_hash=hash_password("officer123"),
+            role="OFFICER",
+            is_active=True
+        ))
+    db.commit()
+
     if db.query(Claim).filter(Claim.claim_id == "CLM-2026-000003").first() and db.query(AIAssessment).filter(AIAssessment.claim_id == "CLM-2026-000003").first():
-        print("Database already contains complete seed data for CLM-2026-000003. Skipping seed generation.")
+        print("Database already contains complete seed data for CLM-2026-000003. Skipping remaining seed generation.")
         db.close()
         return
 
@@ -59,6 +86,32 @@ def seed_database():
     for f in sample_farmers:
         if not db.query(Farmer).filter_by(farmer_id=f["farmer_id"]).first():
             db.add(Farmer(**f))
+    db.commit()
+
+    # Seed Demo User Accounts
+    if not db.query(User).filter(User.farmer_id == "FAR-2026-000001").first():
+        db.add(User(
+            user_id="USR-2026-FAR001",
+            name="Ravi Kumar",
+            phone="9876543210",
+            email="ravi.kumar@farmer.ap.gov.in",
+            password_hash=hash_password("farmer123"),
+            role="FARMER",
+            farmer_id="FAR-2026-000001",
+            is_active=True
+        ))
+
+    if not db.query(User).filter(User.user_id == "OFFICER-AP-001").first():
+        db.add(User(
+            user_id="OFFICER-AP-001",
+            name="District Insurance Officer",
+            phone="9999900001",
+            email="officer@cropguard.gov.in",
+            password_hash=hash_password("officer123"),
+            role="OFFICER",
+            officer_id="OFFICER-AP-001",
+            is_active=True
+        ))
     db.commit()
 
     sample_claims = [

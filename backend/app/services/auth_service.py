@@ -152,7 +152,10 @@ def register_user(db: Session, req: UserRegisterRequest) -> User:
 
 def authenticate_user(db: Session, username: str, password: str) -> User:
     user = db.query(User).filter(
-        (User.phone == username) | (User.email == username) | (User.user_id == username)
+        (User.phone == username) |
+        (User.email == username) |
+        (User.user_id == username) |
+        (User.farmer_id == username)
     ).first()
 
     if not user:
