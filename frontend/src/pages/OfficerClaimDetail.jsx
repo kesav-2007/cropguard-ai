@@ -1,13 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import {
-  ShieldCheck, ArrowLeft, CheckCircle, AlertCircle, Edit, MapPin, Calendar, User, Satellite, Search, Layers, RefreshCw, Trash2, Activity, Cpu, AlertTriangle, FileText, CheckCircle2, Navigation, Upload, CheckSquare, XCircle, Code, Eye, CreditCard
+  ShieldCheck, ArrowLeft, CheckCircle, AlertCircle, Edit, MapPin, Calendar, User, Satellite, Search, Layers, RefreshCw, Trash2, Activity, Cpu, AlertTriangle, FileText, CheckCircle2, Navigation, Upload, CheckSquare, XCircle, Code, Eye, CreditCard, Phone
 } from 'lucide-react';
 import {
   getClaim,
   getFarmer,
   updateClaimStatus,
   sendSMS,
+  initiateIVRCall,
   saveFieldBoundary,
   getFieldBoundary,
   deleteFieldBoundary,
@@ -126,6 +127,29 @@ export default function OfficerClaimDetail() {
   const [updating, setUpdating] = useState(false);
   const [updateSuccess, setUpdateSuccess] = useState('');
   const [notifyFarmerSms, setNotifyFarmerSms] = useState(true);
+
+  // Voice IVR Call state
+  const [callingFarmer, setCallingFarmer] = useState(false);
+  const [callStatusMsg, setCallStatusMsg] = useState('');
+  const [callSuccess, setCallSuccess] = useState(false);
+
+  const handleCallFarmer = async () => {
+    setCallingFarmer(true);
+    setCallStatusMsg('');
+    setCallSuccess(false);
+
+    try {
+      const res = await initiateIVRCall(claimId);
+      setCallSuccess(true);
+      setCallStatusMsg(res.message || `Automated voice call queued for farmer (${res.maskedPhone}).`);
+    } catch (err) {
+      setCallSuccess(false);
+      const detail = err.response?.data?.detail || err.response?.data?.message || "Unable to initiate voice call. Please try again.";
+      setCallStatusMsg(`⚠ Call Failed: ${detail}`);
+    } finally {
+      setCallingFarmer(false);
+    }
+  };
 
   const fetchClaimData = async () => {
     setLoading(true);
@@ -514,11 +538,39 @@ export default function OfficerClaimDetail() {
 
         {/* Farmer Information Box */}
         {claim.farmer && (
-          <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center">
-              <User className="w-4 h-4 text-agri-600 mr-1.5" />
-              Farmer Profile Details
-            </h3>
+          <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+            <div className="flex justify-between items-center pb-2 border-b border-slate-200">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-600 flex items-center">
+                <User className="w-4 h-4 text-agri-600 mr-1.5" />
+                Farmer Profile Details
+              </h3>
+
+              <button
+                type="button"
+                onClick={handleCallFarmer}
+                disabled={callingFarmer}
+                className={`px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition flex items-center space-x-1.5 shadow-sm disabled:opacity-50 ${
+                  callSuccess
+                    ? 'bg-emerald-100 text-emerald-900 border border-emerald-300'
+                    : 'bg-agri-700 hover:bg-agri-800 text-white'
+                }`}
+              >
+                <Phone className={`w-3.5 h-3.5 ${callingFarmer ? 'animate-bounce' : ''}`} />
+                <span>
+                  {callingFarmer
+                    ? 'Calling...'
+                    : callSuccess
+                    ? '✓ Call Initiated'
+                    : '📞 Call Farmer'}
+                </span>
+              </button>
+            </div>
+
+            {callStatusMsg && (
+              <div className={`p-2.5 rounded-xl text-xs font-semibold ${callSuccess ? 'bg-emerald-50 text-emerald-900 border border-emerald-200' : 'bg-rose-50 text-rose-800 border border-rose-200'}`}>
+                {callStatusMsg}
+              </div>
+            )}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
               <div>
                 <span className="text-slate-400 block">Farmer Name</span>

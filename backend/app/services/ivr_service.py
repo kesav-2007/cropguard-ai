@@ -289,3 +289,184 @@ def process_ivr_input(db: Session, phone: str, user_input: str, session_id: str 
         "message": response_msg,
         "data": session.session_data
     }
+
+def format_e164_phone(phone: str) -> str:
+    """Formats phone numbers into standard E.164 (+91 for 10-digit Indian mobile numbers)."""
+    cleaned = "".join(ch for ch in str(phone or "") if ch.isdigit() or ch == "+")
+    if not cleaned:
+        return ""
+    if cleaned.startswith("+"):
+        return cleaned
+    if len(cleaned) == 10:
+        return f"+91{cleaned}"
+    if len(cleaned) == 12 and cleaned.startswith("91"):
+        return f"+{cleaned}"
+    return f"+{cleaned}"
+
+def mask_phone_number(phone: str) -> str:
+    """Masks phone number for secure display (e.g. +91*****3210)."""
+    e164 = format_e164_phone(phone)
+    if len(e164) >= 10:
+        return f"{e164[:3]}*****{e164[-4:]}"
+    return "****"
+
+def generate_voice_script(farmer_name: str, claim_id: str, status: str, language: str = "en") -> str:
+    """Generates natural voice script in English, Telugu, or Hindi based on claim status."""
+    name = farmer_name or "Farmer"
+    lang = (language or "en").lower()
+
+    if lang == "te":
+        if status in ["APPROVED", "OFFICER_APPROVED"]:
+            return f"నమస్కారం {name} గారు. పంట బీమా పోర్టల్ నుండి సమాచారం. మీ బీమా క్లెయిమ్ {claim_id} ఆమోదించబడింది. మీ చెల్లింపు ప్రక్రియ త్వరలోనే పూర్తి కానుంది. ధన్యవాదాలు."
+        elif status == "REJECTED":
+            return f"నమస్కారం {name} గారు. మీ బీమా క్లెయిమ్ {claim_id} పరిశీలించబడింది మరియు తిరస్కరించబడింది. మరిన్ని వివరాల కోసం మీ వ్యవసాయాధికారిని సంప్రదించండి. ధన్యవాదాలు."
+        elif status == "SATELLITE_ANALYSIS":
+            return f"నమస్కారం {name} గారు. మీ పంట బీమా క్లెయిమ్ {claim_id} యొక్క ఉపగ్రహ ధృవీకరణ పూర్తయింది. తదుపరి పరిశీలన కోసం వేచి ఉండండి. ధన్యవాదాలు."
+        elif status in ["DRONE_VERIFICATION", "DRONE_IN_PROGRESS", "DRONE_EVIDENCE_UPLOADED"]:
+            return f"నమస్కారం {name} గారు. మీ పొలం యొక్క డ్రోన్ సర్వే పరిశీలన ప్రక్రియలో ఉంది. ధన్యవాదాలు."
+        elif status == "REGISTERED":
+            return f"నమస్కారం {name} గారు. మీ క్లెయిమ్ {claim_id} నమోదైంది. అధికారి సమీక్ష కోసం దయచేసి వేచి ఉండండి. ధన్యవాదాలు."
+        else:
+            return f"నమస్కారం {name} గారు. మీ పంట బీమా క్లెయిమ్ {claim_id} ప్రస్తుతం జిల్లా వ్యవసాయాధికారి సమీక్షలో ఉంది. ధన్యవాదాలు."
+
+    elif lang == "hi":
+        if status in ["APPROVED", "OFFICER_APPROVED"]:
+            return f"नमस्ते {name} जी। फसल बीमा पोर्टल से सूचना। आपका दावा {claim_id} स्वीकृत हो गया है। भुगतान प्रक्रिया जल्द पूरी होगी। धन्यवाद।"
+        elif status == "REJECTED":
+            return f"नमस्ते {name} जी। आपका दावा {claim_id} अस्वीकृत कर दिया गया है। अधिक जानकारी के लिए कृषि अधिकारी से संपर्क करें। धन्यवाद।"
+        elif status == "SATELLITE_ANALYSIS":
+            return f"नमस्ते {name} जी। आपके दावे {claim_id} का सैटेलाइट सत्यापन पूरा हो चुका है। आगे की जांच के लिए प्रतीक्षा करें। धन्यवाद।"
+        elif status in ["DRONE_VERIFICATION", "DRONE_IN_PROGRESS", "DRONE_EVIDENCE_UPLOADED"]:
+            return f"नमस्ते {name} जी। आपके खेत का ड्रोन सर्वेक्षण सत्यापन प्रगति पर है। धन्यवाद।"
+        elif status == "REGISTERED":
+            return f"नमस्ते {name} जी। आपका दावा {claim_id} सफलतापूर्वक दर्ज कर लिया गया है। धन्यवाद।"
+        else:
+            return f"नमस्ते {name} जी। आपका फसल बीमा दावा {claim_id} वर्तमान में जांच के अधीन है। धन्यवाद।"
+
+    else:
+        # Default English
+        if status in ["APPROVED", "OFFICER_APPROVED"]:
+            return f"Hello {name}. Good news! Your crop insurance claim {claim_id} has been approved. Your claim payout is being processed. Thank you."
+        elif status == "REJECTED":
+            return f"Hello {name}. This is CropGaurd AI regarding claim {claim_id}. Your claim has been reviewed and rejected. Please contact your local agricultural officer for details. Thank you."
+        elif status == "SATELLITE_ANALYSIS":
+            return f"Hello {name}. This is CropGaurd AI regarding your crop insurance claim {claim_id}. Your satellite verification has been completed. Please wait for further verification from the insurance officer. Thank you."
+        elif status in ["DRONE_VERIFICATION", "DRONE_IN_PROGRESS", "DRONE_EVIDENCE_UPLOADED"]:
+            return f"Hello {name}. This is CropGaurd AI regarding your claim {claim_id}. High-resolution drone survey verification is in progress for your field. Thank you."
+        elif status == "REGISTERED":
+            return f"Hello {name}. This is CropGaurd AI regarding your claim {claim_id}. Your claim has been registered successfully. Please wait for officer review. Thank you."
+        else:
+            return f"Hello {name}. This is CropGaurd AI regarding your crop insurance claim {claim_id}. Your claim is currently under review by the agricultural officer. Thank you."
+
+def generate_twiml_xml(voice_text: str, language: str = "en") -> str:
+    """Generates TwiML XML string for Twilio Voice."""
+    lang = (language or "en").lower()
+    voice_attr = "Polly.Aditi"
+    lang_attr = "te-IN" if lang == "te" else ("hi-IN" if lang == "hi" else "en-IN")
+
+    return f"""<?xml version="1.0" encoding="UTF-8"?>
+<Response>
+    <Say voice="{voice_attr}" language="{lang_attr}">{voice_text}</Say>
+</Response>"""
+
+def get_twiml_for_claim(db: Session, claim_id: str) -> str:
+    """Retrieves claim & farmer, builds voice script, and formats TwiML XML."""
+    from app.models.claim import Claim
+    from app.models.farmer import Farmer
+
+    claim = db.query(Claim).filter(Claim.claim_id == claim_id).first()
+    if not claim:
+        return generate_twiml_xml("Claim details not found. Please contact agricultural officer.", "en")
+
+    farmer = db.query(Farmer).filter(Farmer.farmer_id == claim.farmer_id).first()
+    farmer_name = farmer.name if farmer else "Farmer"
+    farmer_lang = getattr(farmer, "language", "en") if farmer else "en"
+
+    script = generate_voice_script(
+        farmer_name=farmer_name,
+        claim_id=claim.claim_id,
+        status=claim.status,
+        language=farmer_lang
+    )
+    return generate_twiml_xml(script, farmer_lang)
+
+def initiate_farmer_call(db: Session, claim_id: str) -> Dict[str, Any]:
+    """Initiates an automated PSTN outbound voice call via Twilio to the farmer's registered phone."""
+    from fastapi import HTTPException, status
+    from app.config import settings
+    from app.models.claim import Claim
+    from app.models.farmer import Farmer
+
+    claim = db.query(Claim).filter(Claim.claim_id == claim_id).first()
+    if not claim:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Claim ID '{claim_id}' not found."
+        )
+
+    farmer = db.query(Farmer).filter(Farmer.farmer_id == claim.farmer_id).first()
+    if not farmer or not farmer.phone:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Farmer phone number unavailable for Claim '{claim_id}'."
+        )
+
+    raw_phone = farmer.phone
+    e164_phone = format_e164_phone(raw_phone)
+    if not e164_phone or len(e164_phone) < 10:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Invalid farmer phone number format '{raw_phone}'."
+        )
+
+    masked_phone = mask_phone_number(raw_phone)
+    farmer_lang = getattr(farmer, "language", "en") if farmer else "en"
+
+    # Base public backend URL for Twilio webhook callback
+    base_url = settings.BACKEND_PUBLIC_URL.strip().rstrip("/")
+    if not base_url:
+        base_url = "https://cropguard-ai.onrender.com"
+    if not base_url.startswith("http"):
+        base_url = f"https://{base_url}"
+
+    webhook_url = f"{base_url}/api/ivr/voice?claimId={claim.claim_id}"
+
+    if settings.twilio_configured:
+        try:
+            from twilio.rest import Client
+            client = Client(settings.TWILIO_ACCOUNT_SID, settings.TWILIO_AUTH_TOKEN)
+            call = client.calls.create(
+                to=e164_phone,
+                from_=settings.TWILIO_PHONE_NUMBER,
+                url=webhook_url
+            )
+            return {
+                "success": True,
+                "claimId": claim.claim_id,
+                "farmerId": farmer.farmer_id,
+                "farmerName": farmer.name,
+                "maskedPhone": masked_phone,
+                "callSid": call.sid,
+                "callStatus": call.status or "queued",
+                "language": farmer_lang,
+                "message": f"Twilio voice call queued for farmer {farmer.name} ({masked_phone})."
+            }
+        except Exception as err:
+            raise HTTPException(
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                detail=f"Failed to initiate Twilio call: {str(err)}"
+            )
+    else:
+        # Service not configured notice or simulated call fallback
+        return {
+            "success": True,
+            "simulated": True,
+            "claimId": claim.claim_id,
+            "farmerId": farmer.farmer_id,
+            "farmerName": farmer.name,
+            "maskedPhone": masked_phone,
+            "callSid": f"SIM-CALL-{uuid.uuid4().hex[:10]}",
+            "callStatus": "queued_simulated",
+            "language": farmer_lang,
+            "message": f"Simulated voice call queued for farmer {farmer.name} ({masked_phone}). Note: Configure TWILIO_ACCOUNT_SID on Render for live PSTN voice calls."
+        }

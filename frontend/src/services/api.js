@@ -108,6 +108,16 @@ export const sendIVRInput = async (phone, input, sessionId = null, language = 'e
   return response.data;
 };
 
+export const initiateIVRCall = async (claimId) => {
+  const response = await api.post(`/ivr/call/${claimId}`);
+  return response.data;
+};
+
+export const getIVRCallStatus = async (claimId) => {
+  const response = await api.get(`/ivr/call/${claimId}/status`);
+  return response.data;
+};
+
 export const sendSMS = async (phone, message) => {
   const response = await api.post('/sms/send', { phone, message });
   return response.data;

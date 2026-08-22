@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { ShieldCheck, Search, Filter, RefreshCw, Eye, AlertCircle, FileText, CheckCircle2, Clock, Satellite, Plane, XCircle } from 'lucide-react';
-import { getOfficerClaims, getOfficerStats } from '../services/api';
+import { ShieldCheck, Search, Filter, RefreshCw, Eye, AlertCircle, FileText, CheckCircle2, Clock, Satellite, Plane, XCircle, Phone } from 'lucide-react';
+import { getOfficerClaims, getOfficerStats, initiateIVRCall } from '../services/api';
 import StatusBadge from '../components/StatusBadge';
 
 const AP_DISTRICTS = [
@@ -35,6 +35,23 @@ export default function OfficerDashboard() {
   const [districtFilter, setDistrictFilter] = useState('All Districts');
   const [searchQuery, setSearchQuery] = useState('');
   const [loading, setLoading] = useState(false);
+  const [callingClaimId, setCallingClaimId] = useState(null);
+  const [callAlert, setCallAlert] = useState('');
+
+  const handleCallFarmer = async (claimId) => {
+    setCallingClaimId(claimId);
+    setCallAlert('');
+    try {
+      const res = await initiateIVRCall(claimId);
+      setCallAlert(`✓ Voice call queued for Claim ${claimId} (${res.maskedPhone}).`);
+      setTimeout(() => setCallAlert(''), 5000);
+    } catch (err) {
+      const detail = err.response?.data?.detail || err.response?.data?.message || "Call failed.";
+      setCallAlert(`⚠ Call failed for ${claimId}: ${detail}`);
+    } finally {
+      setCallingClaimId(null);
+    }
+  };
 
   const fetchData = async () => {
     setLoading(true);
@@ -193,6 +210,12 @@ export default function OfficerDashboard() {
           <span className="text-xs text-slate-500">{claims.length} Records found</span>
         </div>
 
+        {callAlert && (
+          <div className={`p-3 rounded-xl text-xs font-bold ${callAlert.includes('✓') ? 'bg-emerald-50 border border-emerald-200 text-emerald-900' : 'bg-rose-50 border border-rose-200 text-rose-800'}`}>
+            {callAlert}
+          </div>
+        )}
+
         {claims.length === 0 ? (
           <p className="text-xs text-slate-500 text-center py-12">No claims matching the selected filters.</p>
         ) : (
@@ -208,7 +231,7 @@ export default function OfficerDashboard() {
                   <th className="py-3 px-3">Damage</th>
                   <th className="py-3 px-3">Status</th>
                   <th className="py-3 px-3">Created Date</th>
-                  <th className="py-3 px-3 text-right">Review</th>
+                  <th className="py-3 px-3 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -224,7 +247,17 @@ export default function OfficerDashboard() {
                     <td className="py-3 px-3">{c.damage_type}</td>
                     <td className="py-3 px-3"><StatusBadge status={c.status} /></td>
                     <td className="py-3 px-3 text-slate-500">{new Date(c.created_at).toLocaleDateString()}</td>
-                    <td className="py-3 px-3 text-right">
+                    <td className="py-3 px-3 text-right space-x-2">
+                      <button
+                        type="button"
+                        onClick={() => handleCallFarmer(c.claim_id)}
+                        disabled={callingClaimId === c.claim_id}
+                        className="inline-flex items-center px-2.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 disabled:opacity-50 text-white font-bold text-[11px] shadow-sm transition"
+                      >
+                        <Phone className="w-3 h-3 mr-1" />
+                        <span>{callingClaimId === c.claim_id ? 'Calling...' : 'Call'}</span>
+                      </button>
+
                       <Link
                         to={`/officer/claims/${c.claim_id}`}
                         className="inline-flex items-center px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white font-bold text-[11px] shadow-sm transition"
