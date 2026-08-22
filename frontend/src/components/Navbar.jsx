@@ -17,6 +17,8 @@ export default function Navbar() {
     { path: '/claim/status', label: t('claim_status'), icon: Search },
     { path: '/farmer/dashboard', label: t('farmer_dashboard'), icon: Sprout },
     { path: '/officer', label: t('officer_dashboard'), icon: ShieldCheck },
+    { path: '/simulator/ivr', label: 'IVR Simulator', icon: Phone },
+    { path: '/simulator/sms', label: 'SMS Inbox', icon: MessageSquare },
   ];
 
   if (user?.role === 'ADMIN') {
@@ -171,6 +173,23 @@ export default function Navbar() {
               </Link>
             );
           })}
+
+          {/* Mobile Language Selector */}
+          <div className="pt-2 border-t border-emerald-900 px-3 flex items-center justify-between text-xs text-emerald-200">
+            <span className="flex items-center space-x-1">
+              <Globe className="h-4 w-4 text-emerald-400" />
+              <span>Language</span>
+            </span>
+            <select
+              value={lang}
+              onChange={(e) => setLang(e.target.value)}
+              className="bg-emerald-900 text-white p-1 rounded font-medium focus:outline-none"
+            >
+              <option value="en">English</option>
+              <option value="te">తెలుగు (Telugu)</option>
+              <option value="hi">हिंदी (Hindi)</option>
+            </select>
+          </div>
         </div>
       )}
     </header>
