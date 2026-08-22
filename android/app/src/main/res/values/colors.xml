@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="agri_green_primary">#064e3b</color>
+    <color name="agri_green_secondary">#047857</color>
+    <color name="agri_green_light">#d1fae5</color>
+    <color name="amber_gold">#d97706</color>
+    <color name="amber_gold_light">#fef3c7</color>
+    <color name="slate_dark">#0f172a</color>
+    <color name="slate_light">#f8fafc</color>
+</resources>

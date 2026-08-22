@@ -1,0 +1,19 @@
+<resources>
+    <string name="app_name">CropGaurd AI</string>
+    <string name="gov_ap">Government of Andhra Pradesh — PMFBY Verification</string>
+    <string name="login_title">CropGaurd AI Sign In</string>
+    <string name="login_subtitle">AI-Powered Crop Insurance Claims Portal</string>
+    <string name="farmer_dashboard">Farmer Dashboard</string>
+    <string name="officer_dashboard">Officer Inspection Dashboard</string>
+    <string name="active_claims">Active Insurance Claims</string>
+    <string name="new_claim">Submit New Claim</string>
+    <string name="field_boundary">Field Boundary GIS</string>
+    <string name="satellite_evidence">Satellite Evidence (Sentinel-1/2)</string>
+    <string name="ai_assessment">Gemini AI Risk Assessment</string>
+    <string name="call_farmer">📞 Call Farmer</string>
+    <string name="calling">Calling...</string>
+    <string name="call_initiated">✓ Call Initiated</string>
+    <string name="call_failed">⚠ Call Failed</string>
+    <string name="sign_out">Sign Out</string>
+    <string name="language">Language</string>
+</resources>

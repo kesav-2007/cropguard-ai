@@ -1,0 +1,19 @@
+<resources>
+    <string name="app_name">क्रॉपगार्ड AI</string>
+    <string name="gov_ap">आंध्र प्रदेश सरकार — पीएमएफबीवाई फसल बीमा सत्यापन</string>
+    <string name="login_title">क्रॉपगार्ड AI लॉगिन</string>
+    <string name="login_subtitle">फसल बीमा दावा पोर्टल</string>
+    <string name="farmer_dashboard">किसान डैशबोर्ड</string>
+    <string name="officer_dashboard">अधिकारी जांच डैशबोर्ड</string>
+    <string name="active_claims">सक्रिय बीमा दावे</string>
+    <string name="new_claim">नया दावा दर्ज करें</string>
+    <string name="field_boundary">खेत सीमा नक्शा</string>
+    <string name="satellite_evidence">सैटेलाइट साक्ष्य (सेंटिनल)</string>
+    <string name="ai_assessment">जेमिनी AI आकलन</string>
+    <string name="call_farmer">📞 किसान को कॉल करें</string>
+    <string name="calling">कॉल किया जा रहा है...</string>
+    <string name="call_initiated">✓ कॉल प्रारंभ हुआ</string>
+    <string name="call_failed">⚠ कॉल विफल</string>
+    <string name="sign_out">साइन आउट</string>
+    <string name="language">भाषा</string>
+</resources>

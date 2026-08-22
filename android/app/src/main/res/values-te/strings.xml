@@ -1,0 +1,19 @@
+<resources>
+    <string name="app_name">క్రాప్‌గార్డ్ AI</string>
+    <string name="gov_ap">ఆంధ్రప్రదేశ్ ప్రభుత్వం — పిఎంఎఫ్‌బివై పంట బీమా ధృవీకరణ</string>
+    <string name="login_title">క్రాప్‌గార్డ్ AI లాగిన్</string>
+    <string name="login_subtitle">పంట బీమా క్లెయిమ్‌ల పోర్టల్</string>
+    <string name="farmer_dashboard">రైతు డాష్‌బోర్డ్</string>
+    <string name="officer_dashboard">అధికారి పరిశీలన డాష్‌బోర్డ్</string>
+    <string name="active_claims">మీ బీమా క్లెయిమ్‌లు</string>
+    <string name="new_claim">కొత్త క్లెయిమ్ నమోదు</string>
+    <string name="field_boundary">పొలం సరిహద్దు మ్యాప్</string>
+    <string name="satellite_evidence">ఉపగ్రహ ఆధారాలు (సెంటినెల్)</string>
+    <string name="ai_assessment">జెమిని AI అంచనా</string>
+    <string name="call_farmer">📞 రైతుకు కాల్ చేయండి</string>
+    <string name="calling">కాల్ అవుతోంది...</string>
+    <string name="call_initiated">✓ కాల్ ప్రారంభించబడింది</string>
+    <string name="call_failed">⚠ కాల్ ఫెయిల్ అయింది</string>
+    <string name="sign_out">లాగ్ అవుట్</string>
+    <string name="language">భాష</string>
+</resources>
