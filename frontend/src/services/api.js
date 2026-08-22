@@ -9,7 +9,7 @@ const getApiBaseUrl = () => {
     }
     return clean;
   }
-  return 'http://127.0.0.1:8000/api';
+  return 'https://cropguard-ai-zckw.onrender.com/api';
 };
 
 export const API_BASE_URL = getApiBaseUrl();
