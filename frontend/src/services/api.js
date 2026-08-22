@@ -1,6 +1,18 @@
 import axios from 'axios';
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000/api';
+const getApiBaseUrl = () => {
+  const envUrl = import.meta.env.VITE_API_URL || import.meta.env.VITE_API_BASE_URL;
+  if (envUrl && envUrl.trim()) {
+    let clean = envUrl.trim().replace(/\/+$/, '');
+    if (!clean.endsWith('/api')) {
+      clean = `${clean}/api`;
+    }
+    return clean;
+  }
+  return 'http://127.0.0.1:8000/api';
+};
+
+export const API_BASE_URL = getApiBaseUrl();
 
 const api = axios.create({
   baseURL: API_BASE_URL,
@@ -263,7 +275,7 @@ export const getFarmerClaimStatus = async (claimId) => {
 };
 
 export const getClaimReportPdfUrl = (claimId) => {
-  return `/api/claims/${claimId}/report/pdf`;
+  return `${API_BASE_URL}/claims/${claimId}/report/pdf`;
 };
 
 // Phase 6 Payment Simulation APIs
@@ -298,7 +310,7 @@ export const cancelPayment = async (paymentId) => {
 };
 
 export const getPaymentReceiptPdfUrl = (claimId) => {
-  return `/api/claims/${claimId}/payment/receipt`;
+  return `${API_BASE_URL}/claims/${claimId}/payment/receipt`;
 };
 
 export const runCompleteVerificationFlow = async (claimId) => {

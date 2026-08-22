@@ -22,8 +22,8 @@ def seed_database():
     Base.metadata.create_all(bind=engine)
     db = SessionLocal()
 
-    if db.query(Claim).filter(Claim.claim_id == "CLM-2026-000003").first():
-        print("Database already contains CLM-2026-000003. Skipping seed generation.")
+    if db.query(Claim).filter(Claim.claim_id == "CLM-2026-000003").first() and db.query(AIAssessment).filter(AIAssessment.claim_id == "CLM-2026-000003").first():
+        print("Database already contains complete seed data for CLM-2026-000003. Skipping seed generation.")
         db.close()
         return
 
@@ -387,6 +387,133 @@ def seed_database():
         details_json='{"insured_amount": 112500.0, "estimated_payout": 73125.0}'
     )
     db.add(audit_ev)
+
+    # Seed satellite imagery for CLM-2026-000003 if missing
+    if not db.query(SatelliteImage).filter(SatelliteImage.claim_id == "CLM-2026-000003").first():
+        db.add(SatelliteImage(
+            claim_id="CLM-2026-000003",
+            satellite="SENTINEL_2",
+            acquisition_date="2026-07-28",
+            cloud_percentage=3.5,
+            image_type="BEFORE",
+            image_reference="CDSE-SENTINEL_2-S2B_MSIL2A_20260728T050649_N0500_R019_T44QKE",
+            thumbnail_url="https://catalogue.dataspace.copernicus.eu/odata/v1/Products(S2B_MSIL2A_20260728T050649_N0500_R019_T44QKE)/$value",
+            bbox=[81.0945, 16.7102, 81.0959, 16.7112],
+            data_source="COPERNICUS_CDSE",
+            product_id="S2B_MSIL2A_20260728T050649_N0500_R019_T44QKE",
+            is_demo=False
+        ))
+        db.add(SatelliteImage(
+            claim_id="CLM-2026-000003",
+            satellite="SENTINEL_2",
+            acquisition_date="2026-08-12",
+            cloud_percentage=7.8,
+            image_type="AFTER",
+            image_reference="CDSE-SENTINEL_2-S2A_MSIL2A_20260812T050649_N0500_R019_T44QKE",
+            thumbnail_url="https://catalogue.dataspace.copernicus.eu/odata/v1/Products(S2A_MSIL2A_20260812T050649_N0500_R019_T44QKE)/$value",
+            bbox=[81.0945, 16.7102, 81.0959, 16.7112],
+            data_source="COPERNICUS_CDSE",
+            product_id="S2A_MSIL2A_20260812T050649_N0500_R019_T44QKE",
+            is_demo=False
+        ))
+
+    # Seed Satellite Analysis for CLM-2026-000003 if missing
+    if not db.query(SatelliteAnalysis).filter(SatelliteAnalysis.claim_id == "CLM-2026-000003").first():
+        db.add(SatelliteAnalysis(
+            claim_id="CLM-2026-000003",
+            analysis_type="NDVI",
+            satellite="SENTINEL_2",
+            before_date="2026-07-28",
+            after_date="2026-08-12",
+            field_area_acres=4.1,
+            mean_before=0.6842,
+            mean_after=0.1743,
+            change_value=-0.5099,
+            change_percent=-74.52,
+            data_source="COPERNICUS_CDSE",
+            is_demo=False,
+            provenance_json={
+                "source": "COPERNICUS_CDSE",
+                "processingLevel": "Level-2A Bottom-Of-Atmosphere (BOA) Surface Reflectance",
+                "bandsUsed": {"NIR": "B08 (842 nm)", "RED": "B04 (665 nm)"},
+                "resolutionMeters": 10,
+                "crs": "EPSG:4326 (WGS84)",
+                "reflectanceScalingFactor": 10000.0
+            }
+        ))
+        db.add(SatelliteAnalysis(
+            claim_id="CLM-2026-000003",
+            analysis_type="FLOOD",
+            satellite="SENTINEL_1",
+            before_date="2026-07-28",
+            after_date="2026-08-12",
+            field_area_acres=4.1,
+            mean_before=0.0,
+            mean_after=0.0,
+            change_value=2.48,
+            change_percent=60.4,
+            data_source="COPERNICUS_CDSE",
+            is_demo=False,
+            thresholds_json={"changeThresholdDb": -3.0, "absoluteThresholdDb": -15.0},
+            provenance_json={
+                "source": "COPERNICUS_CDSE",
+                "processingLevel": "Sentinel-1 IW GRD Ground Range Detected",
+                "polarization": "VV",
+                "resolutionMeters": 20,
+                "crs": "EPSG:4326 (WGS84)",
+                "methodology": "Prototype satellite water-change indicator"
+            }
+        ))
+
+    # Seed AI Assessment for CLM-2026-000003 if missing
+    if not db.query(AIAssessment).filter(AIAssessment.claim_id == "CLM-2026-000003").first():
+        db.add(AIAssessment(
+            claim_id="CLM-2026-000003",
+            severity="HIGH",
+            evidence_summary=[
+                "Sentinel-2 optical analysis detected a steep NDVI drop from 0.6842 to 0.1743 (-74.52%).",
+                "Sentinel-1 SAR radar analysis indicates 60.4% water-affected field area (2.48 acres).",
+                "Area consistency is verified between claimed area (4.1 acres) and boundary polygon."
+            ],
+            consistency="HIGH",
+            recommended_action="OFFICER_REVIEW",
+            limitations=[
+                "Sentinel-2 optical sensors require clear skies (cloud cover < 30%).",
+                "Sentinel-1 SAR inundation algorithm assumes low radar backscatter over standing water."
+            ],
+            confidence=0.92,
+            model="gemini-3.5-flash",
+            is_demo=False
+        ))
+
+    # Seed Officer Verification for CLM-2026-000003 if missing
+    if not db.query(OfficerVerification).filter(OfficerVerification.claim_id == "CLM-2026-000003").first():
+        db.add(OfficerVerification(
+            claim_id="CLM-2026-000003",
+            officer_id="OFFICER-AP-001",
+            verified_area_acres=3.0,
+            verified_damage_percent=60.0,
+            verification_method="SATELLITE_DRONE_FIELD",
+            remarks="Field boundary verified via Sentinel-1 SAR flood imagery, Sentinel-2 spectral indices, and officer ground inspection."
+        ))
+
+    # Seed Payout Calculation for CLM-2026-000003 if missing
+    if not db.query(PayoutCalculation).filter(PayoutCalculation.claim_id == "CLM-2026-000003").first():
+        db.add(PayoutCalculation(
+            claim_id="CLM-2026-000003",
+            policy_id=policy_paddy.id,
+            insured_area_acres=4.1,
+            verified_affected_area_acres=3.0,
+            verified_damage_percent=60.0,
+            sum_insured_per_acre=25000.0,
+            insured_amount=102500.0,
+            eligible_loss_amount=61500.0,
+            estimated_payout=61500.0,
+            currency="INR",
+            calculation_status="PENDING_OFFICER_APPROVAL",
+            calculation_version=1,
+            calculation_inputs_json='{"claim_id": "CLM-2026-000003", "policy_code": "AP-PMFBY-2026-PADDY", "insured_area": 4.1, "verified_area": 3.0, "damage_pct": 60.0, "rate": 25000.0}'
+        ))
 
     db.commit()
     db.close()

@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import {
-  ShieldCheck, ArrowLeft, CheckCircle, AlertCircle, Edit, MapPin, Calendar, User, Satellite, Search, Layers, RefreshCw, Trash2, Activity, Cpu, AlertTriangle, FileText, CheckCircle2, Navigation, Upload, CheckSquare, XCircle, Code, Eye
+  ShieldCheck, ArrowLeft, CheckCircle, AlertCircle, Edit, MapPin, Calendar, User, Satellite, Search, Layers, RefreshCw, Trash2, Activity, Cpu, AlertTriangle, FileText, CheckCircle2, Navigation, Upload, CheckSquare, XCircle, Code, Eye, CreditCard
 } from 'lucide-react';
 import {
   getClaim,
+  getFarmer,
   updateClaimStatus,
   sendSMS,
   saveFieldBoundary,
@@ -130,6 +131,19 @@ export default function OfficerClaimDetail() {
     setLoading(true);
     try {
       const data = await getClaim(claimId);
+      if (!data.farmer && data.farmer_id) {
+        try {
+          const fData = await getFarmer(data.farmer_id);
+          data.farmer = {
+            farmer_id: fData.farmer_id,
+            name: fData.name,
+            phone: fData.phone,
+            district: fData.district,
+            mandal: fData.mandal,
+            village: fData.village
+          };
+        } catch (fErr) {}
+      }
       setClaim(data);
       setNewStatus(data.status);
 
@@ -1280,14 +1294,14 @@ export default function OfficerClaimDetail() {
                     type="number"
                     step="0.01"
                     min="0"
-                    max={claim.cultivatedAreaAcres || 100}
+                    max={claim.cultivated_area_acres || claim.cultivatedAreaAcres || 100}
                     value={verAreaAcres}
                     onChange={(e) => setVerAreaAcres(e.target.value)}
-                    placeholder={`Max ${claim.cultivatedAreaAcres || 'N/A'} Acres`}
+                    placeholder={`Max ${claim.cultivated_area_acres || claim.cultivatedAreaAcres || 'N/A'} Acres`}
                     required
                     className="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 font-mono text-xs"
                   />
-                  <span className="text-[10px] text-slate-400 mt-0.5 block">Insured Claim Area: {claim.cultivatedAreaAcres} Acres</span>
+                  <span className="text-[10px] text-slate-400 mt-0.5 block">Insured Claim Area: {claim.cultivated_area_acres || claim.cultivatedAreaAcres} Acres</span>
                 </div>
 
                 <div>
@@ -1547,7 +1561,7 @@ export default function OfficerClaimDetail() {
                       const res = await createPayment(claim.claim_id);
                       setPaymentTx(res);
                       setPaymentMsg(`Payment transaction ${res.paymentId} initialized (PAYMENT_PENDING).`);
-                      fetchClaimDetails();
+                      fetchClaimData();
                     } catch (e) {
                       setPaymentMsg(e.response?.data?.detail || 'Failed to create payment.');
                     }
@@ -1566,7 +1580,7 @@ export default function OfficerClaimDetail() {
                     const res = await processPayment(claim.claim_id);
                     setPaymentTx(res);
                     setPaymentMsg(`Payment processed successfully! Transaction Ref: ${res.transactionReference}`);
-                    fetchClaimDetails();
+                    fetchClaimData();
                   } catch (e) {
                     setPaymentMsg(e.response?.data?.detail || 'Payment processing failed.');
                   }
